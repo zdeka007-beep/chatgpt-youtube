@@ -7,7 +7,7 @@ T=so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(supertonic=so
 a=glob.glob(S+'models/asr/*/')[0]
 R=so.OfflineRecognizer.from_transducer(encoder=a+'encoder.int8.onnx',decoder=a+'decoder.onnx',joiner=a+'joiner.onnx',tokens=a+'tokens.txt',model_type='nemo_transducer',num_threads=2)
 def say(x):
-    g=so.GenerationConfig();g.sid=SID;g.speed=1.08;g.num_steps=12;g.extra={'lang':'ru'}
+    g=so.GenerationConfig();g.sid=SID;g.speed=1.08 if int(ID[:2])<12 else 1.14;g.num_steps=12;g.extra={'lang':'ru'}
     r=T.generate(x,g);x=np.array(r.samples,np.float32);sr=r.sample_rate
     n=int(.02*sr);e=np.array([abs(x[k:k+n]).max() for k in range(0,len(x),n)]);z=np.where(e>.012)[0]
     x=x[max(0,(z[0]-2)*n):(z[-1]+4)*n];return x*(.11/np.sqrt(np.mean(x[abs(x)>.02]**2))),sr
@@ -45,7 +45,7 @@ for i,(txt,fx) in enumerate(json.load(open(S+'videos.json'))[ID]):
     W=[];q=0
     for show,s2 in parse(txt):
         n=len([1 for w in s2.split() if nr(w)]) or 0;W.append(dict(q=show,a=t0+float(st[q]),b=t0+float(st[min(q+n,len(ref))])));q+=n
-    gap=.2;sc.append(dict(i=i,fx=fx,start=t0,dur=dur,end=t0+dur+gap,W=W));buf.append((t0,x));t0+=dur+gap
+    gap=.2 if int(ID[:2])<12 else .1;sc.append(dict(i=i,fx=fx,start=t0,dur=dur,end=t0+dur+gap,W=W));buf.append((t0,x));t0+=dur+gap
 tot=t0+.15;y=np.zeros(int(tot*sr)+sr,np.float32)
 for s,x in buf:y[int(s*sr):int(s*sr)+len(x)]+=x
 y=y[:int(tot*sr)];sf.write(O+'voice.wav',y/max(1,abs(y).max()/.95),sr)
