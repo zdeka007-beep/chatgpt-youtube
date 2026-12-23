@@ -1,10 +1,6 @@
 .env*
 node_modules/
 __pycache__/
-# модель голоса и промежуточные файлы сборки
-src/*/voice/
-src/*/*.wav
-src/*/*.mp4
-src/*/t.json
-src/*/parts.txt
-src/*/f_*.jpg
+# модели и промежуточные файлы сборки
+src/engine/models/
+src/engine/build/
