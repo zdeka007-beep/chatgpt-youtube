@@ -1,0 +1,7 @@
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),{spawn}=require('child_process');const dir=__dirname;
+(async()=>{const [,,mode,a,b]=process.argv;const srv=http.createServer((q,r)=>{try{r.end(fs.readFileSync(dir+'/'+q.url.slice(1).replace(/[^\w.-]/g,'')))}catch{r.statusCode=404;r.end()}}).listen(0,'127.0.0.1');await new Promise(r=>srv.on('listening',r));
+const br=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-proxy-server']});const p=await br.newPage();p.on('pageerror',e=>{console.log('ERR',e);process.exit(1)});await p.goto(`http://127.0.0.1:${srv.address().port}/v.html`);const total=await p.evaluate(()=>init());
+const grab=t=>p.evaluate(t=>{draw(t);return c.toDataURL('image/jpeg',.93).split(',')[1]},t).then(s=>Buffer.from(s,'base64'));
+if(mode=='still'){for(const t of a.split(','))fs.writeFileSync(`${dir}/f_${t}.jpg`,await grab(+t))}
+else{const N=Math.round(total*30),k=+a,n=+b,s=Math.floor(N*k/n),e=Math.floor(N*(k+1)/n);const f=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-c:v','libx264','-threads','1','-preset','veryfast','-crf','18','-pix_fmt','yuv420p',`${dir}/part${k}.mp4`],{stdio:['pipe','inherit','inherit']});for(let i=s;i<e;i++){if(!f.stdin.write(await grab(i/30)))await new Promise(r=>f.stdin.once('drain',r))}f.stdin.end();await new Promise(r=>f.on('close',r));console.log('part',k,e-s)}
+await br.close();srv.close()})()
