@@ -7,7 +7,7 @@
 """
 import base64, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
-FLOWERS = {"l": "🌸 Лилии", "r": "🌹 Розы", "t": "🌷 Тюльпаны"}
+FLOWERS = {"p": "💮 Пионы", "l": "🌸 Лилии", "r": "🌹 Розы", "t": "🌷 Тюльпаны"}
 MAX_WISH = 150            # 512 символов startapp вмещают 384 байта
 MAX_QUERY = 256           # предел inline-запроса
 chosen = {}               # chat_id -> цветок, пока ждём пожелание
@@ -37,7 +37,8 @@ def gift_link(username, flower, wish):
 
 
 def flower_menu():
-    return {"inline_keyboard": [[{"text": t, "callback_data": k} for k, t in FLOWERS.items()]]}
+    keys = [{"text": t, "callback_data": k} for k, t in FLOWERS.items()]
+    return {"inline_keyboard": [keys[:2], keys[2:]]}
 
 
 def on_message(me, msg):
@@ -48,7 +49,7 @@ def on_message(me, msg):
         api("sendMessage", chat_id=chat, reply_markup=flower_menu(),
             text="Соберу букет из букв твоего пожелания. Какие цветы?")
         return
-    flower, wish = chosen.pop(chat, "l"), clean(text)
+    flower, wish = chosen.pop(chat, "p"), clean(text)
     link = gift_link(me["username"], flower, wish)
     if me.get("supports_inline_queries"):
         send = {"text": "Подарить", "switch_inline_query_chosen_chat": {
@@ -72,7 +73,7 @@ def on_callback(cb):
 def on_inline(me, q):
     text = q["query"].strip()
     kinds = list(FLOWERS)
-    if text[:2] in ("l ", "r ", "t "):
+    if text[:2] in tuple(f"{k} " for k in FLOWERS):
         kinds, text = [text[0]], text[2:]
     wish = clean(text)
     results = [{

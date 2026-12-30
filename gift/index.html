@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Буквоцвет</title>
-<meta name="claude:search" content="Подарок-букет из букв: в чате открывается кнопка «Открыть подарок», и на чёрном экране вырастает вращающийся 3D-букет из символов пожелания (ASCII-арт). Можно выбрать лилии, розы или тюльпаны, написать своё пожелание, крутить букет пальцем и рассыпать его.">
+<meta name="claude:search" content="Подарок-букет из букв: в чате открывается кнопка «Открыть подарок», и на чёрном экране вырастает вращающийся 3D-букет из символов пожелания (ASCII-арт). Можно выбрать пионы, розы, лилии или тюльпаны, написать своё пожелание, крутить букет пальцем и рассыпать его.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap">
 <style>
@@ -31,19 +31,14 @@ header span{font-size:13px;color:#d3a9c0}
 #open{width:82%;min-height:52px;border-radius:16px;background:#3b2440;font-weight:700;font-size:17px;margin-bottom:4px}
 #bar{position:relative;margin:4px 12px 16px;padding:12px 18px;border-radius:24px;background:#281a2ce6;color:#b79bab}
 #gift{pointer-events:none}
-#wish{position:absolute;left:24px;right:24px;bottom:196px;text-align:center;color:#d9c7d0;font-size:17px;text-wrap:balance}
-#code{position:absolute;left:18px;right:18px;bottom:22px;height:150px;border-radius:16px;overflow:hidden;background:#110b13;border:1px solid #34232f;font:13px/20px 'JetBrains Mono',monospace}
-#code h2{display:flex;gap:7px;align-items:center;margin:0;height:34px;padding:0 14px;background:#20141f;font:400 13px Inter,sans-serif;color:#cdb8c3;position:relative;z-index:1}
-#code i{width:10px;height:10px;border-radius:50%;background:#ef6f6c}#code i+i{background:#f0c052}#code i+i+i{background:#5dbb7b;margin-right:6px}
-#code pre{margin:0;padding:6px 0;font:inherit;white-space:pre}
-#code pre s{display:inline-block;width:38px;padding-right:14px;text-align:right;text-decoration:none;color:#866d7b}
+#wish{position:absolute;left:24px;right:24px;bottom:max(36px,11%);text-align:center;color:#d9c7d0;font-size:17px;text-wrap:balance}
 #burst{pointer-events:auto;position:absolute;right:16px;top:16px;min-height:44px;padding:0 18px;border-radius:22px;background:#2b1724;color:#ffc4da}
 #end{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
 #end>svg{width:68px;height:68px}
 h1{margin:0;font-size:36px;line-height:1.05}
 #end p{margin:0;font-size:18px;color:#e3d3db;max-width:24em;overflow-wrap:anywhere}
 form{width:min(100%,360px);margin-top:18px;display:grid;gap:12px}
-fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 label.f{display:grid;place-items:center;min-height:46px;border-radius:14px;background:#22141e;cursor:pointer}
 label.f:has(:checked){background:#e04c86;color:#fff;font-weight:700}
 label.f:has(:focus-visible){outline:2px solid #ff8fb8;outline-offset:2px}
@@ -53,12 +48,12 @@ label.f input{position:absolute;opacity:0;pointer-events:none}
 </style></head><body>
 <main>
 <canvas id="c" aria-label="Вращающийся букет из букв"></canvas>
-<section id="gift" hidden><button id="burst">Рассыпать</button><div id="wish"></div>
-<div id="code" aria-hidden="true"><h2><i></i><i></i><i></i>buket.js</h2><pre id="pre"></pre></div></section>
+<section id="gift" hidden><button id="burst">Рассыпать</button><div id="wish"></div></section>
 <section id="end" hidden>
 <svg viewBox="-12 -12 24 24" aria-hidden="true"><g fill="#ff6fa3"><ellipse id="p" cy="-6" rx="3.6" ry="5.4"/><use href="#p" transform="rotate(72)"/><use href="#p" transform="rotate(144)"/><use href="#p" transform="rotate(216)"/><use href="#p" transform="rotate(288)"/></g><circle r="2.4" fill="#ffd36b"/></svg>
 <h1>Буквоцвет</h1><p id="last"></p>
 <form id="form"><fieldset aria-label="Цветы">
+<label class="f"><input type="radio" name="f" value="p" id="fp">Пионы</label>
 <label class="f"><input type="radio" name="f" value="l" id="fl">Лилии</label>
 <label class="f"><input type="radio" name="f" value="r" id="fr">Розы</label>
 <label class="f"><input type="radio" name="f" value="t" id="ft">Тюльпаны</label></fieldset>
@@ -78,14 +73,14 @@ label.f input{position:absolute;opacity:0;pointer-events:none}
 const $=i=>document.getElementById(i),cv=$('c'),cx=cv.getContext('2d'),q=new URLSearchParams(location.search);
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let flower='l',wish='Пусть сегодня всё получится, а вечер будет тёплым';
+let flower='p',wish='Пусть сегодня всё получится, а вечер будет тёплым';
 
 /* Подарок зашит в ссылку: base64url("l|пожелание"). Telegram отдаёт его как tgWebAppStartParam. */
 const param=q.get('tgWebAppStartParam')||q.get('g');
 let direct=false;
 if(param)try{
   const s=new TextDecoder().decode(Uint8Array.from(atob(param.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
-  if(/^[lrt]\|./.test(s)){flower=s[0];wish=s.slice(2,152);direct=true}
+  if(/^[lrtp]\|./.test(s)){flower=s[0];wish=s.slice(2,152);direct=true}
 }catch{}
 if(/tgWebApp/.test(location.hash)){
   direct=true;const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';
@@ -94,32 +89,41 @@ if(/tgWebApp/.test(location.hash)){
 
 /* ---------- модель букета ---------- */
 // Палитра: 0-2 лепесток, 3 серединка, 4 тычинки, 5-6 зелень, 7 лента, 8 летящие буквы
-const PAL={l:['#ffffff','#ffc2da','#f0649c','#b9d86a','#ffa22e'],r:['#ff5a72','#e8213f','#a80f2c','#7d0a22','#ff8b98'],t:['#ff9bd0','#f04fa4','#b04be0','#ffd45c','#ffe9a0']};
-const REST=['#4fae62','#2c7f4a','#ffd98a','#e9dfe5'];
+const PAL={p:['#ffb0cd','#ff6aa0','#c81a5e','#a81e55','#ffd9a0'],l:['#ffffff','#ffc2da','#f0649c','#b9d86a','#ffa22e'],r:['#ff5a72','#e8213f','#a80f2c','#7d0a22','#ff8b98'],t:['#ff9bd0','#f04fa4','#b04be0','#ffd45c','#ffe9a0']};
+const REST=['#5fbf70','#2f8a50','#ffd98a','#f4ecf0','#fff6ee','#ffd0d2','#ff9db4','#e04c7e','#ff5f98','#dd1f68','#860c42']; // 9 гипсофила, 10-12 светлый пион, 13-15 малиновый
 let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 const norm=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-const TIE=-1.55,N=24;let heads,pts,air;
+let dens=1.7;const TIE=-1.55,N=24;let heads,pts,air,petals;
 // kind: 0 = готовая точка, 1 = лепесток-лента (лилия, лист), 2 = лепесток-чаша (роза, тюльпан)
 function build(){
-  seed=77;heads=[];pts=[];const n=flower=='l'?9:flower=='r'?11:12;
+  seed=77;heads=[];pts=[];const n=flower=='l'?9:flower=='r'?11:12,P=flower=='p',C=x=>x*dens|0;
   for(let i=0;i<n;i++){
     const ring=i==0?0:i<6?1:2,m=ring==1?5:n-6,k=ring==1?i-1:i-6;
-    const th=[0.02,.5,.92][ring]*(flower=='l'?1.05:.9)+(rnd()-.5)*.07,az=k/m*6.283+ring*.6+(rnd()-.5)*.2;
-    const d=[Math.sin(th)*Math.cos(az),Math.cos(th),Math.sin(th)*Math.sin(az)],L=[2.75,2.6,2.3][ring]+(rnd()-.5)*.2;
+    const th=[0.02,.5,.92][ring]*(P?1.17:flower=='l'?1.05:.9)+(rnd()-.5)*.07,az=k/m*6.283+ring*.6+(rnd()-.5)*.2;
+    const d=[Math.sin(th)*Math.cos(az),Math.cos(th),Math.sin(th)*Math.sin(az)],L=[2.75,2.6,2.3][ring]*(P?.9:1)+(rnd()-.5)*.2;
     const a=norm([d[0]*1.25,d[1],d[2]*1.25]),e1=norm(cross(a,[.13,.2,1])),e2=cross(a,e1);
-    heads.push({p:[d[0]*L,TIE+d[1]*L,d[2]*L],a,e1,e2,dl:rnd()*.9,d,L,s:flower=='l'?1:flower=='r'?1.02:.92});
+    heads.push({p:[d[0]*L,TIE+d[1]*L,d[2]*L],a,e1,e2,dl:rnd()*.9,d,L,s:P?.86*(.92+rnd()*.16):flower=='l'?1:flower=='r'?1.02:.92});
   }
   const add=o=>pts.push({sd:rnd(),vx:(rnd()-.5)*5,vy:rnd()*3.2-.9,vz:(rnd()-.5)*5,...o});
   heads.forEach((h,i)=>{
-    for(let j=0;j<330;j++){ // стебель: ниже ленты уходит в другую сторону
+    for(let j=0;j<C(330);j++){ // стебель: ниже ленты уходит в другую сторону
       const s=rnd(),y=s*(h.L+1.95)-1.95,k=y<0?.32*y:y,b=y>0?Math.sin(y/h.L*3.14)*-.16:0,r=.05,f=rnd()*6.283;
       const hx=Math.hypot(h.d[0],h.d[2])||1;
       add({k:0,x:h.d[0]*k+h.d[0]/hx*b+r*Math.cos(f),y:TIE+(y<0?y:h.d[1]*y),z:h.d[2]*k+h.d[2]/hx*b+r*Math.sin(f),c:5+(rnd()<.4),nx:Math.cos(f),ny:.2,nz:Math.sin(f),g:s});
     }
-    const pet=(kind,cnt,a0,o)=>{for(let j=0;j<cnt;j++){const u=Math.pow(rnd(),.75),v=rnd()*2-1;add({k:kind,h:i,u,v,A:a0,...o(u,v)})}};
-    if(flower=='l'){
+    const pet=(kind,cnt,a0,o)=>{for(let j=0;j<C(cnt);j++){const u=Math.pow(rnd(),.75),v=rnd()*2-1;add({k:kind,h:i,u,v,A:a0,...o(u,v)})}};
+    if(P){
+      const cv=[0,10,13][[0,1,2,0,1,0,2,0,1,0,2,1][i]],q=a=>a<3?cv+a:a;
+      [3,3,4,5,5,6,6,7].forEach((m,k)=>{for(let p=0;p<m;p++){
+        const ph=rnd()*6.283,jl=.94+rnd()*.12,a0=p/m*6.283+k*.77+(rnd()-.5)*.12;
+        pet(2,150+k*62,a0,(u,v)=>{
+          const e=u+(rnd()-.5)*.1,vein=.95+.07*Math.sin(v*20);
+          return{r:k,ph,u:u*jl*(1-.15*v*v-.035*Math.abs(Math.sin(v*3.5+ph))),c:q(e>.86?0:e>.5?1:2),m:(u>.94?1.35:.3+.8*u*u)*vein};
+        });
+      }});
+    }else if(flower=='l'){
       for(let p=0;p<6;p++)pet(1,330,p*1.0472,(u,v)=>({r:p%2,c:u<.16?3:Math.abs(v)<.16&&u<.8?2:Math.abs(v)<.5||rnd()<.2?1:0,m:Math.abs(v)>.86?.72:1}));
-      for(let p=0;p<6;p++)for(let j=0;j<34;j++){const u=rnd();add({k:3,h:i,u,A:p*1.0472+.5,c:u>.8?4:3,m:1.15})}
+      for(let p=0;p<6;p++)for(let j=0;j<C(34);j++){const u=rnd();add({k:3,h:i,u,A:p*1.0472+.5,c:u>.8?4:3,m:1.15})}
     }else if(flower=='r'){
       [2,3,4,5,6].forEach((m,k)=>{for(let p=0;p<m;p++)pet(2,150+k*42,p/m*6.283+k*.9,(u)=>({r:k,c:u>.84?0:u>.55?1:2,m:u>.84?1.55:.12+.85*u*u}))});
     }else for(let p=0;p<6;p++)pet(2,300,p*1.0472,(u,v)=>({r:p%2,c:u<.16?3:Math.abs(v)>.8||u>.9?0:Math.abs(v)<.18?2:1,m:Math.abs(v)>.8?1.2:.9}));
@@ -127,23 +131,44 @@ function build(){
   for(let p=0;p<13;p++){ // листья вокруг букета
     const az=p/13*6.283+.2,th=.75+rnd()*.35,d=[Math.sin(th)*Math.cos(az),Math.cos(th),Math.sin(th)*Math.sin(az)],l=1.1+rnd()*.35;
     const side=norm(cross(d,[0,1,0])),nn=cross(side,d),L=1.45+rnd()*.4;
-    for(let j=0;j<230;j++){const u=rnd(),v=rnd()*2-1,w=.3*Math.pow(Math.sin(3.14*Math.pow(u,.8)),.9)*v,dr=-.45*u*u,s=l+u*L;
-      add({k:0,x:d[0]*s+side[0]*w,y:TIE+d[1]*s+dr+side[1]*w,z:d[2]*s+side[2]*w,c:Math.abs(v)<.14?5:6,m:Math.abs(v)<.14?1.25:1,nx:nn[0]+side[0]*v*.4,ny:nn[1],nz:nn[2]+side[2]*v*.4,g:.55+u*.3})}
+    for(let j=0;j<C(330);j++){const u=rnd(),v=rnd()*2-1,w=.3*Math.pow(Math.sin(3.14*Math.pow(u,.8)),.9)*v,dr=-.45*u*u,s=l+u*L;
+      add({k:0,x:d[0]*s+side[0]*w,y:TIE+d[1]*s+dr+side[1]*w,z:d[2]*s+side[2]*w,c:Math.abs(v)<.14?5:6,m:Math.abs(v)<.1?1.5:Math.sin(u*30-Math.abs(v)*8)>.8?1.3:.9,nx:nn[0]+side[0]*v*.4,ny:nn[1],nz:nn[2]+side[2]*v*.4,g:.55+u*.3})}
   }
-  for(let j=0;j<900;j++){const f=rnd()*6.283,y=(rnd()-.5)*.34,r=.25+.05*Math.cos(y*20);add({k:0,x:r*Math.cos(f),y:TIE+y,z:r*Math.sin(f),c:7,m:1.1,nx:Math.cos(f),ny:0,nz:Math.sin(f),g:.5})}
-  for(let s=-1;s<2;s+=2)for(let j=0;j<420;j++){ // бант: петля и хвост
+  for(let j=0;j<C(900);j++){const f=rnd()*6.283,y=(rnd()-.5)*.34,r=.25+.05*Math.cos(y*20);add({k:0,x:r*Math.cos(f),y:TIE+y,z:r*Math.sin(f),c:7,m:1.1,nx:Math.cos(f),ny:0,nz:Math.sin(f),g:.5})}
+  for(let s=-1;s<2;s+=2)for(let j=0;j<C(620);j++){ // бант: петля и хвост
     const u=rnd()*6.283,w=(rnd()-.5)*.16;
-    if(j<270)add({k:0,x:s*(.36+.32*Math.cos(u)),y:TIE+.05+.17*Math.sin(u)+w*.6,z:.3+w,c:7,m:1.1,nx:s*Math.cos(u)*.5,ny:Math.sin(u),nz:.8,g:.52});
+    if(j<C(420))add({k:0,x:s*(.36+.32*Math.cos(u)),y:TIE+.05+.17*Math.sin(u)+w*.6,z:.3+w,c:7,m:1.1,nx:s*Math.cos(u)*.5,ny:Math.sin(u),nz:.8,g:.52});
     else{const k=u/6.283;add({k:0,x:s*(.08+.4*k)+w,y:TIE-.1-.95*k,z:.32+.08*Math.sin(k*9),c:7,m:1,nx:0,ny:.3,nz:1,g:.52})}
   }
-  air=Array.from({length:70},()=>({x:(rnd()-.5)*6.5,y:rnd()*8,z:(rnd()-.5)*5,v:.25+rnd()*.4,f:rnd()*6}));
+  if(P)for(let b=0;b<6;b++){ // бутоны
+    const az=b/6*6.283+.5,th=1+rnd()*.3,L=2.55+rnd()*.25,d=[Math.sin(th)*Math.cos(az),Math.cos(th),Math.sin(th)*Math.sin(az)];
+    for(let j=0;j<C(420);j++){
+      if(j<C(90)){const s=1+rnd()*(L-1);add({k:0,x:d[0]*s+(rnd()-.5)*.05,y:TIE+d[1]*s,z:d[2]*s+(rnd()-.5)*.05,c:6,nx:d[1],ny:.5,nz:.3,g:.8});continue}
+      const y=rnd()*2-1,f=rnd()*6.283,w=Math.sqrt(1-y*y),n=[w*Math.cos(f),y,w*Math.sin(f)],R=.2,up=n[0]*d[0]+n[1]*d[1]+n[2]*d[2];
+      add({k:0,x:d[0]*L+n[0]*R,y:TIE+d[1]*L+n[1]*R*1.15,z:d[2]*L+n[2]*R,c:up<-.15?5:up>.6?0:1,m:.75+.35*Math.abs(Math.sin(f*2.5+y*2)),nx:n[0],ny:n[1],nz:n[2],g:.93});
+    }
+  }
+  for(let b=0;b<90;b++){ // гипсофила: веточки с мелкими цветками
+    const az=b*2.4,th=.15+1.05*Math.sqrt((b+.5)/90),L=2.45+rnd()*.35,d=[Math.sin(th)*Math.cos(az),Math.cos(th),Math.sin(th)*Math.sin(az)];
+    if(heads.some(h=>Math.hypot(h.p[0]+h.a[0]*.4-d[0]*L,h.p[1]+h.a[1]*.4-TIE-d[1]*L,h.p[2]+h.a[2]*.4-d[2]*L)<.86*h.s))continue; // не лезть на цветок
+    for(let k=0;k<9;k++){
+      const e=[(rnd()-.5)*.5,(rnd()-.5)*.42,(rnd()-.5)*.5],B=[d[0]*L+e[0],TIE+d[1]*L+e[1],d[2]*L+e[2]],A=[d[0]*(L-.5),TIE+d[1]*(L-.5),d[2]*(L-.5)];
+      for(let j=0;j<C(9);j++){const t=rnd();add({k:0,x:A[0]+(B[0]-A[0])*t,y:A[1]+(B[1]-A[1])*t,z:A[2]+(B[2]-A[2])*t,c:6,m:.8,nx:.5,ny:.6,nz:.5,g:.9})}
+      for(let j=0;j<C(9);j++){const n=norm([rnd()-.5,rnd()-.5,rnd()-.5]);add({k:0,x:B[0]+n[0]*.045,y:B[1]+n[1]*.045,z:B[2]+n[2]*.045,c:9,m:1.1,nx:n[0],ny:n[1],nz:n[2],g:.97})}
+    }
+  }
+  if(P||flower=='r')pts=pts.filter(p=>p.k||p.c<5||p.c>6||!heads.some(h=>Math.hypot(h.p[0]+h.a[0]*.42*h.s-p.x,h.p[1]+h.a[1]*.42*h.s-p.y,h.p[2]+h.a[2]*.42*h.s-p.z)<.5*h.s)); // зелень не протыкает цветы
+  for(let i=pts.length-1;i>0;i--){const j=rnd()*(i+1)|0,t=pts[i];pts[i]=pts[j];pts[j]=t} // чтобы на слабых телефонах рисовать часть точек
+  petals=Array.from({length:16},()=>({x:(rnd()-.5)*5.6,y:rnd()*8,z:(rnd()-.5)*4,v:.35+rnd()*.35,f:rnd()*6,c:rnd()*2|0}));
+  air=Array.from({length:90},()=>({x:(rnd()-.5)*6.5,y:rnd()*8,z:(rnd()-.5)*5,v:.25+rnd()*.4,f:rnd()*6}));
 }
 // осевая линия лепестка в плоскости (радиус, высота) для раскрытия o
 function line(o,r){
-  const R=[r==-1?0:.03],H=[0],T=[],len=flower=='l'?1.28-.08*r:flower=='r'?.5+.09*r:1.2;
+  const R=[r==-1?0:.03],H=[0],T=[],len=flower=='l'?1.28-.08*r:flower=='r'?.5+.09*r:flower=='p'?.5+.085*r:1.2,K=r/7;
   for(let i=0;i<=N;i++){const u=i/N;let f;
     if(flower=='l')f=(1-o)*(.32-.55*u)+o*(.42+1.75*Math.pow(u,1.7));
     else if(flower=='r')f=(1.25-1.6*u)*(.25+.2*r)+o*r*.13+o*r*.42*Math.pow(u,5);
+    else if(flower=='p')f=(1.5-2.3*u)*(.22+.75*K)+o*(K*K*u+(r==7?.55*u*u*u:0));
     else f=1.25-1.95*u+r*.06+o*.34*u;
     T.push([Math.sin(f),Math.cos(f)]);
     if(i<N){R.push(Math.max(.01,R[i]+Math.sin(f)*len/N));H.push(H[i]+Math.cos(f)*len/N)}
@@ -152,16 +177,50 @@ function line(o,r){
 }
 
 /* ---------- буквы ---------- */
-let W,H,D,cw,ch,cols,rows,zb,cb,bb,atlas,letters,uniq,ink,glow=document.createElement('canvas');const LV=10,rgb=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
-function text(){letters=[...wish.toUpperCase().replace(/[^\p{L}\p{N}]/gu,'')];if(!letters.length)letters=[...'БУКВОЦВЕТ'];uniq=[...new Set(letters)];ink=letters.map(l=>uniq.indexOf(l))}
+let W,H,D,cw,ch,cols,rows,zb,cb,bb,atlas,letters,uniq,ink,sym,px32,img,qual=1,zoom=1,glow=document.createElement('canvas');const DOTS=[...'·:+*'];const LV=16,rgb=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));
+function text(){letters=[...wish.toUpperCase().replace(/[^\p{L}\p{N}]/gu,'')];if(!letters.length)letters=[...'БУКВОЦВЕТ'];uniq=[...DOTS,...new Set(letters)];ink=letters.map(l=>uniq.indexOf(l))}
 function size(){
-  D=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;if(!W)return;cv.width=W*D;cv.height=H*D;
-  cw=Math.max(4,Math.round(W*D/112));ch=Math.round(cw*1.3);cols=Math.ceil(cv.width/cw);rows=Math.ceil(cv.height/ch);
+  D=Math.min(devicePixelRatio||1,3);W=cv.clientWidth;H=cv.clientHeight;if(!W)return;cv.width=W*D;cv.height=H*D;
+  cw=Math.max(4,Math.round(W*D/(165*qual)));ch=Math.round(cw*1.3);cols=Math.ceil(cv.width/cw);rows=Math.ceil(cv.height/ch);
   zb=new Float32Array(cols*rows);cb=new Uint8Array(cols*rows);bb=new Float32Array(cols*rows);
   glow.width=Math.ceil(cv.width/14);glow.height=Math.ceil(cv.height/14);
   atlas=document.createElement('canvas');const pal=[...PAL[flower],...REST];atlas.width=uniq.length*cw;atlas.height=pal.length*LV*ch;
-  const a=atlas.getContext('2d');a.font=`700 ${ch*.98}px "JetBrains Mono","DejaVu Sans Mono",Menlo,monospace`;a.textAlign='center';a.textBaseline='middle';
-  pal.forEach((p,i)=>{const c=rgb(p);for(let l=0;l<LV;l++){const b=(l+1)/LV;a.fillStyle=`rgb(${c.map(x=>Math.round(b>.8?x+(255-x)*(b-.8)*1.2:x*(.12+b*1.1)))})`;uniq.forEach((g,j)=>a.fillText(g,(j+.5)*cw,((i*LV+l)+.54)*ch))}});
+  const a=atlas.getContext('2d',{willReadFrequently:true});a.fillStyle='#000';a.fillRect(0,0,atlas.width,atlas.height);a.font=`700 ${ch*.98}px "JetBrains Mono","DejaVu Sans Mono",Menlo,monospace`;a.textAlign='center';a.textBaseline='middle';
+  pal.forEach((p,i)=>{const c=rgb(p);for(let l=0;l<LV;l++){const b=(l+1)/LV;const f=k=>`rgb(${c.map(x=>Math.round(k*(b>.85?x+(255-x)*(b-.85)*1.6:x*Math.min(1,.14+b*1.1)*Math.pow((x+20)/(Math.max(...c)+20),2.4*(1-b)))))})`;
+    a.fillStyle=f(.44*b);a.fillRect(0,(i*LV+l)*ch,atlas.width,ch);a.fillStyle=f(1);uniq.forEach((g,j)=>a.fillText(g,(j+.5)*cw,((i*LV+l)+.54)*ch))}});
+  sym=new Uint32Array(a.getImageData(0,0,atlas.width,atlas.height).data.buffer);img=cx.createImageData(cols*cw,rows*ch);px32=new Uint32Array(img.data.buffer);
+}
+
+/* Поза лепестков. Пока букет раскрывается, вживую за кадр обновляем треть точек; раскрытый не пересчитываем. */
+const HW={r:[1.75,1.3,1,.86,.76],p:[1.5,1.45,1.15,.95,.92,.8,.78,.68]};
+let A,posed=false,phase=0;
+function pack(){
+  const n=pts.length,F=()=>new Float32Array(n);
+  A={X:F(),Y:F(),Z:F(),NX:F(),NY:F(),NZ:F(),G:F(),M:F(),SD:F(),VX:F(),VY:F(),VZ:F(),V:new Uint8Array(n),C:new Uint8Array(n)};
+  pts.forEach((p,i)=>{A.M[i]=p.m||1;A.C[i]=p.c;A.SD[i]=p.sd;A.VX[i]=p.vx;A.VY[i]=p.vy;A.VZ[i]=p.vz;
+    if(!p.k){A.X[i]=p.x;A.Y[i]=p.y;A.Z[i]=p.z;A.NX[i]=p.nx;A.NY[i]=p.ny;A.NZ[i]=p.nz;A.G[i]=p.g;A.V[i]=1}});
+  // лепестки в одинаковых объектах, чтобы движок считал их быстро
+  pet3=pts.flatMap((p,i)=>p.k?[{i,k:p.k,h:p.h,u:p.u,v:p.v||0,A:p.A,r:p.r||0,ph:p.ph||0}]:[]);posed=false;
+}
+let pet3;
+function pose(g){
+  const Q=heads.map(h=>{const o=ss(2.3+h.dl,5.4+h.dl,g);return{s:ss(1.7+h.dl*.6,2.9+h.dl*.6,g)*h.s,o,l:[0,1,2,3,4,5,6,7].map(r=>line(o,r))}});
+  const full=manual||!posed,step=full?1:3,hw=HW[flower],{X,Y,Z,NX,NY,NZ,V}=A;
+  for(let n=full?0:phase=(phase+1)%3;n<pet3.length;n+=step){
+    const p=pet3[n],h=heads[p.h],F=Q[p.h],j=p.i;if(F.s<.02){V[j]=0;continue}
+    let r,up,sd=0,tr=0,th=1,a0=p.A,cu=p.k==1?-.45*p.v:0;
+    if(p.k==3){r=.05+.42*F.o*p.u*p.u;up=.95*p.u*(.6+.4*F.o)}
+    else{const l=F.l[p.r],i=Math.min(N,p.u*N|0),e=p.u*N-i,i1=Math.min(N,i+1),T=l.T[i];r=l.R[i]+(l.R[i1]-l.R[i])*e;up=l.H[i]+(l.H[i1]-l.H[i])*e;tr=T[0];th=T[1];
+      if(p.k==1){sd=p.v*(.035+.31*Math.pow(Math.sin(3.1*Math.pow(p.u,.8)),.9))*(.45+.55*F.o);up+=sd*sd*.9}
+      else if(flower=='r'){a0+=p.v*hw[p.r]*(1-.35*Math.pow(p.u,6));up-=p.v*p.v*.07}
+      else if(flower=='p'){const u3=p.u*p.u*p.u,w=p.v*5+p.ph; // волнистый край
+        a0+=p.v*hw[p.r]*(1-.3*u3*u3);r+=.03*u3*Math.sin(w)*F.o;up+=.035*u3*Math.cos(w*.8)-p.v*p.v*.06;cu=.35*u3*Math.cos(w)}
+      else a0+=p.v*.66*Math.pow(1-Math.pow(p.u,3.2),.55)}
+    const c=Math.cos(a0),s=Math.sin(a0),a=(r*c-sd*s)*F.s,b=(r*s+sd*c)*F.s,t=up*F.s,na=-th*c+cu*s,nb=-th*s-cu*c,E=h.e1,W2=h.e2,U=h.a;
+    X[j]=h.p[0]+E[0]*a+W2[0]*b+U[0]*t;Y[j]=h.p[1]+E[1]*a+W2[1]*b+U[1]*t;Z[j]=h.p[2]+E[2]*a+W2[2]*b+U[2]*t;
+    NX[j]=E[0]*na+W2[0]*nb+U[0]*tr;NY[j]=E[1]*na+W2[1]*nb+U[1]*tr;NZ[j]=E[2]*na+W2[2]*nb+U[2]*tr;V[j]=1;
+  }
+  posed=true;
 }
 
 let turn=0;
@@ -170,64 +229,67 @@ function draw(g,sc){
   cx.fillStyle='#000';cx.fillRect(0,0,cv.width,cv.height);if(sc>3)return;
   zb.fill(1e9);
   const ang=turn+(still?0:g*.5),ca=Math.cos(ang),sa=Math.sin(ang),cp=Math.cos(.42),sp=Math.sin(.42);
-  const top=(H-200)*D,S=Math.min(cv.width/5.9,top/6.7),ox=cv.width/2,oy=top*.47,grow=ss(0,2.6,g)*1.02;
+  const top=H*.86*D,S0=Math.min(cv.width/6,top/5.9),S=S0*zoom,ox=cv.width/2,oy=top*.5+.75*S0*(zoom-1),grow=ss(0,2.6,g)*1.02;
   const put=(x,y,z,c,b)=>{
     const X=x*ca+z*sa,Z=-x*sa+z*ca,Y=y*cp-Z*sp,q=y*sp+Z*cp,k=11/(11-q),i=(ox+X*S*k)/cw|0,j=(oy-Y*S*k)/ch|0;
     if(i<0||j<0||i>=cols||j>=rows)return;const n=j*cols+i;if(-q<zb[n]){zb[n]=-q;cb[n]=c;bb[n]=b*(.78+.1*q)}
   };
   const lx=-.45,ly=.62,lz=.64,wx=lx*ca-lz*sa,wz=lx*sa+lz*ca; // свет закреплён за камерой
-  const Q=heads.map(h=>{const o=ss(2.3+h.dl,5.4+h.dl,g);return{s:ss(1.7+h.dl*.6,2.9+h.dl*.6,g)*h.s,o,l:[0,1,2,3,4].map(r=>line(o,r))}});
-  for(const p of pts){
-    let x,y,z,nx,ny,nz;
-    if(p.k==0){if(p.g>grow)continue;x=p.x;y=p.y;z=p.z;nx=p.nx;ny=p.ny;nz=p.nz}
-    else{
-      const h=heads[p.h],F=Q[p.h];if(F.s<.02)continue;
-      let r,up,sd=0,tr=0,th=1,A=p.A;
-      if(p.k==3){r=.05+.42*F.o*p.u*p.u;up=.95*p.u*(.6+.4*F.o)}
-      else{const l=F.l[p.r],i=Math.min(N,p.u*N|0),e=p.u*N-i,i1=Math.min(N,i+1);r=l.R[i]+(l.R[i1]-l.R[i])*e;up=l.H[i]+(l.H[i1]-l.H[i])*e;[tr,th]=l.T[i];
-        if(p.k==1){sd=p.v*(.035+.31*Math.pow(Math.sin(3.1*Math.pow(p.u,.8)),.9))*(.45+.55*F.o);up+=sd*sd*.9}
-        else if(flower=='r'){A+=p.v*[1.75,1.3,1,.86,.76][p.r]*(1-.35*Math.pow(p.u,6));up-=p.v*p.v*.07}
-        else A+=p.v*.66*Math.pow(1-Math.pow(p.u,3.2),.55)}
-      const c=Math.cos(A),s=Math.sin(A),a=(r*c-sd*s)*F.s,b=(r*s+sd*c)*F.s,t=up*F.s;
-      x=h.p[0]+h.e1[0]*a+h.e2[0]*b+h.a[0]*t;y=h.p[1]+h.e1[1]*a+h.e2[1]*b+h.a[1]*t;z=h.p[2]+h.e1[2]*a+h.e2[2]*b+h.a[2]*t;
-      const cu=p.k==1?-.45*p.v:0,na=-th*c-cu*-s,nb=-th*s-cu*-c*-1;
-      nx=h.e1[0]*na+h.e2[0]*nb+h.a[0]*tr;ny=h.e1[1]*na+h.e2[1]*nb+h.a[1]*tr;nz=h.e1[2]*na+h.e2[2]*nb+h.a[2]*tr;
-    }
-    let b=(.3+.75*Math.abs(nx*wx+ny*ly+nz*wz))*(p.m||1);
-    if(sc>=0){const t=Math.max(0,sc-p.sd*.7),f=1-ss(.5,1.9,t);if(f<=.02)continue;const m=t*t/(t+.5);x+=p.vx*m;y+=p.vy*m-.5*t*t;z+=p.vz*m;b*=f}
-    put(x,y,z,p.c,b);
+  if(g<7.4||!posed)pose(g);
+  const pn=pts.length*qual*qual|0,{X,Y,Z,NX,NY,NZ,V,G,M,C,SD,VX,VY,VZ}=A;
+  const kx=S/cw,ky=S/ch,cxo=ox/cw,cyo=oy/ch;
+  for(let i=0;i<pn;i++){
+    if(!V[i]||G[i]>grow)continue;
+    let x=X[i],y=Y[i],z=Z[i],b=(.3+.75*Math.abs(NX[i]*wx+NY[i]*ly+NZ[i]*wz))*M[i];
+    if(sc>=0){const t=Math.max(0,sc-SD[i]*.7),f=1-ss(.5,1.9,t);if(f<=.02)continue;const m=t*t/(t+.5);x+=VX[i]*m;y+=VY[i]*m-.5*t*t;z+=VZ[i]*m;b*=f}
+    const X1=x*ca+z*sa,Z1=z*ca-x*sa,q=y*sp+Z1*cp,k=11/(11-q),u=cxo+X1*kx*k,v=cyo-(y*cp-Z1*sp)*ky*k;
+    if(u<0||v<0||u>=cols||v>=rows)continue;
+    const n=(v|0)*cols+(u|0);if(-q<zb[n]){zb[n]=-q;cb[n]=C[i];bb[n]=b*(.78+.1*q)}
   }
   if(g>3&&sc<0)for(const a of air){const y=4-((a.y+g*a.v)%8),e=Math.min(1,(g-3)/2)*ss(-4,-3,y);if(e>.05)put(a.x+Math.sin(g*.6+a.f)*.3,y,a.z,8,e*.75)}
-  for(let j=0,n=0;j<rows;j++)for(let i=0;i<cols;i++,n++){
-    if(zb[n]>1e8)continue;const l=clamp(bb[n]*LV|0,0,LV-1);
-    cx.drawImage(atlas,ink[(i+j*7)%ink.length]*cw,(cb[n]*LV+l)*ch,cw,ch,i*cw,j*ch,cw,ch);
+  if(g>4&&sc<0)for(const a of petals){ // падающие лепестки
+    const y=4-((a.y+g*a.v)%8),e=ss(4,6,g)*ss(-4,-3,y),t=g*1.1+a.f,X=a.x+Math.sin(t*.7)*.5,c1=Math.cos(t),s1=Math.sin(t);if(e<.05)continue;
+    for(let j=0;j<150;j++){const u=(j%15)/14,v=((j/15|0)/9*2-1)*Math.sqrt(Math.sin(3.05*u+.05)),l=(u-.5)*.3,w=v*.12;put(X+l*c1,y+l*s1*.6+w*.5+v*v*.03,a.z+w*c1+l*s1*.6,a.c,e*(.5+.5*u))}
   }
-  const G=glow.getContext('2d');G.globalCompositeOperation='copy';G.drawImage(cv,0,0,glow.width,glow.height);
+  // дырки между точками закрываем соседями, на границах лепестков кладём тень
+  for(let j=1;j<rows-1;j++)for(let n=j*cols+1,e=n+cols-2;n<e;n++){
+    const z=zb[n]-.18;
+    if(zb[n-1]<z&&zb[n+1]<z&&(zb[n-cols]<z||zb[n+cols]<z)||zb[n-cols]<z&&zb[n+cols]<z&&(zb[n-1]<z||zb[n+1]<z)){
+      const a=zb[n-1]<z?n-1:n+1;zb[n]=zb[a];cb[n]=cb[a];bb[n]=bb[a];
+    }
+  }
+  px32.fill(0xff000000);const aw=atlas.width,iw=cols*cw;
+  for(let j=0,n=0;j<rows;j++)for(let i=0;i<cols;i++,n++){
+    const z=zb[n];if(z>1e8)continue;let b=bb[n];
+    const near=Math.min(i?zb[n-1]:9e9,i<cols-1?zb[n+1]:9e9,j?zb[n-cols]:9e9,j<rows-1?zb[n+cols]:9e9);
+    b*=1-.6*clamp((z-near-.08)*7);
+    const l=clamp(b*LV|0,0,LV-1),k=i+j*7,gi=l<2?0:l<3?1:l<4?2+(k&1):ink[k%ink.length];
+    let from=(cb[n]*LV+l)*ch*aw+gi*cw,to=j*ch*iw+i*cw;
+    for(let y=0;y<ch;y++,from+=aw,to+=iw)for(let x=0;x<cw;x++)px32[to+x]=sym[from+x];
+  }
+  cx.putImageData(img,0,0);
+  const gc=glow.getContext('2d');gc.globalCompositeOperation='copy';gc.drawImage(cv,0,0,glow.width,glow.height);
   cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=.55;cx.imageSmoothingQuality='high';cx.drawImage(glow,0,0,cv.width,cv.height);cx.restore();
 }
 
 /* ---------- экраны ---------- */
-function code(){
-  const name={l:'лилии',r:'розы',t:'тюльпаны'}[flower];
-  const L=['const цветы = "'+name+'";','const буквы = [...пожелание];','','function раскрыть(лепесток, t) {','  const угол = плавно(0, 3, t);','  return лепесток.отогнуть(угол);','}','','function нарисовать(t) {','  for (const точка of букет) {','    const p = повернуть(точка, t * 0.5);','    const экран = камера(p);','    const буква = буквы[экран.x % длина];','    печатать(буква, экран, свет(p));','  }','}','','function рассыпать(точка, t) {','  return точка.плюс(ветер.на(t));','}','','await подарить(букет);'];
-  $('pre').replaceChildren(...L.flatMap((s,i)=>{const n=document.createElement('s');n.textContent=i+1;const c=document.createElement('span');c.textContent=s+'\n';c.style.color=/^(func|const|await)/.test(s)?'#ff9cc2':'#d8cbe8';return[n,c]}));
-}
-function setup(){text();build();size();code();$('wish').textContent=$('last').textContent=$('cw').textContent=wish;$('f'+flower).checked=true}
+function setup(){text();build();pack();size();$('wish').textContent=$('last').textContent=$('cw').textContent=wish;$('f'+flower).checked=true}
 const pop=[...$('log').children],AT=[.3,1.2,1.5,2.5,3.5];
 $('wall').textContent='БУКВОЦВЕТ'.repeat(160);
 function chat(t){pop.forEach((e,i)=>{const k=ss(AT[i],AT[i]+.35,t);e.style.display=k?'':'none';e.style.opacity=k;e.style.transform=`translateY(${(1-k)*22}px)`})}
 function show(id){for(const s of['chat','gift','end'])$(s).hidden=s!=id&&!(id=='end'&&s=='gift')}
 function gift(g,sc){
   draw(g,sc);const out=sc<0?1:1-ss(0,1.2,sc);$('gift').style.opacity=out*ss(0,.8,g);
-  $('wish').style.opacity=ss(5,6.2,g);$('pre').style.transform=`translateY(${-Math.min(20*17.5,Math.max(0,g-1)*26)}px)`;
+  $('wish').style.opacity=ss(5,6.2,g)*(1-clamp((zoom-1)*4));
   $('end').style.opacity=sc<0?0:ss(1.5,2.4,sc);
 }
-let mode=direct?'gift':'chat',t0=performance.now(),b0=0,manual=false;
+let g0=0,cost=8,mode=direct?'gift':'chat',t0=performance.now(),b0=0,manual=false;
 function start(){mode='gift';t0=performance.now()-(still?9000:0);b0=0;turn=0;show('gift')}
 function tick(n){
   if(manual)return;requestAnimationFrame(tick);if(document.hidden||!W)return;
   if(mode=='chat')return chat(still?9:(n-t0)/1000);
-  const sc=b0?(n-b0)/1000:-1;if(sc>4)return;gift((n-t0)/1000,sc);
+  const sc=b0?(n-b0)/1000:-1;if(sc>4)return;const a=performance.now();if(g0>(n-t0))posed=false;g0=n-t0;gift((n-t0)/1000,sc);
+  cost+=(performance.now()-a-cost)*.08;if(cost>30&&qual>.7){qual-=.13;cost=8;size()}
 }
 $('open').onclick=start;
 $('burst').onclick=()=>{if(b0)return;b0=performance.now();show('end');$('text').value=saved.w||''};
@@ -240,10 +302,10 @@ requestAnimationFrame(tick);
 
 /* Для записи ролика (render.js): кадр в момент t */
 const OPEN=4.9,BURST=18.5;
-window.film=async(f,w)=>{manual=true;flower=f;wish=w;await document.fonts.load('700 12px "JetBrains Mono"','Б').catch(()=>{});setup();$('form').hidden=$('burst').hidden=true};
+window.film=async(f,w)=>{manual=true;dens=4;flower=f;wish=w;await document.fonts.load('700 12px "JetBrains Mono"','Б').catch(()=>{});setup();$('form').hidden=$('burst').hidden=true};
 window.seek=t=>{
   if(t<OPEN){show('chat');chat(t);const k=ss(4.35,4.5,t)-ss(4.6,4.75,t);$('open').style.transform+=` scale(${1-.05*k})`;$('open').style.background=k>.1?'#e04c86':'';$('chat').style.opacity=1-ss(4.7,OPEN,t);return}
-  const sc=t<BURST?-1:t-BURST;show(sc<0?'gift':'end');gift(t-OPEN,sc);
+  const sc=t<BURST?-1:t-BURST;show(sc<0?'gift':'end');zoom=1+.6*(ss(12.3,14.3,t)-ss(16,17.9,t));gift(t-OPEN,sc);
 };
 }
 </script></body></html>

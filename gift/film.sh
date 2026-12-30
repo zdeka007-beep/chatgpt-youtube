@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ролик 1080x1920: bash film.sh <l|r|t> "<пожелание>" <файл.mp4>
+# Ролик 1080x1920: bash film.sh <p|l|r|t> "<пожелание>" <файл.mp4>
 # Нужны ffmpeg, Node с playwright (Chromium), python3 с numpy
 set -euo pipefail
 D=$(cd "$(dirname "$0")" && pwd); T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
