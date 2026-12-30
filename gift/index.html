@@ -88,15 +88,18 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let flower='p',wish='Пусть сегодня всё получится, а вечер будет тёплым';
 
 /* Подарок зашит в ссылку: base64url("l|пожелание"). Telegram отдаёт его как tgWebAppStartParam. */
-const param=q.get('tgWebAppStartParam')||q.get('g');
+// Имя бота берём из адреса Mini App (…/gift/?bot=ИмяБота): тогда ссылки открываются внутри Telegram.
+const BOT=/^\w{5,32}$/.test(q.get('bot')||'')?q.get('bot'):'';
+const hp=new URLSearchParams(location.hash.slice(1));
+const param=q.get('tgWebAppStartParam')||hp.get('tgWebAppStartParam')||new URLSearchParams(hp.get('tgWebAppData')||'').get('start_param')||q.get('g');
 let direct=false;
 if(param)try{
   const s=new TextDecoder().decode(Uint8Array.from(atob(param.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
   if(/^[lrtp]\|./.test(s)){flower=s[0];wish=s.slice(2,152);direct=true}
 }catch{}
 if(/tgWebApp/.test(location.hash)){
-  direct=true;const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';
-  s.onload=()=>{const w=window.Telegram.WebApp;w.ready();w.expand();w.disableVerticalSwipes?.()};document.head.append(s);
+  const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';
+  s.onload=()=>{const w=window.Telegram.WebApp;w.ready();w.expand();if(w.isVersionAtLeast('6.1')){w.setHeaderColor(w.isVersionAtLeast('6.9')?'#000000':'bg_color');w.setBackgroundColor('#000000')}w.disableVerticalSwipes?.()};document.head.append(s);
 }
 
 /* ---------- модель букета ---------- */
@@ -297,7 +300,9 @@ function gift(g,sc){
 }
 /* Ссылка на подарок: сама страница + ?g=код. Из предпросмотра (не с сайта) ведём на сайт. */
 const SITE='https://zdeka007-beep.github.io/chatgpt-youtube/gift/',base=/github\.io$/.test(location.hostname)?location.origin+location.pathname:SITE;
-const link=()=>base+'?g='+btoa(String.fromCharCode(...new TextEncoder().encode(flower+'|'+wish))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const link=()=>(BOT?'https://t.me/'+BOT+'?startapp=':base+'?g=')+btoa(String.fromCharCode(...new TextEncoder().encode(flower+'|'+wish))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+// Telegram пропускает в startapp не больше 512 символов, это 384 байта
+const fit=t=>{let a=[...t];while(new TextEncoder().encode(a.join('')).length>380)a.pop();return a.join('')};
 function mine(){ // свой букет: показываем отправку
   $('send').hidden=false;$('copy').textContent='Скопировать ссылку';
   $('tg').href='https://t.me/share/url?url='+encodeURIComponent(link())+'&text='+encodeURIComponent('У меня для тебя кое-что выросло');
@@ -317,7 +322,7 @@ $('again').onclick=start;
 $('burst').onclick=()=>{if(b0)return;b0=performance.now();show('end');$('again').hidden=false;$('text').value=saved.w||''};
 let saved={};try{saved=JSON.parse(localStorage.buket||'{}')}catch{}
 $('text').oninput=e=>{saved.w=e.target.value;try{localStorage.buket=JSON.stringify(saved)}catch{}};
-$('form').onsubmit=e=>{e.preventDefault();flower=new FormData(e.target).get('f');wish=$('text').value.trim()||wish;$('text').blur();setup();mine();start()};
+$('form').onsubmit=e=>{e.preventDefault();flower=new FormData(e.target).get('f');wish=fit($('text').value.trim())||wish;$('text').blur();setup();mine();start()};
 let px=null;cv.onpointerdown=e=>{px=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(px!=null){turn+=(e.clientX-px)*.01;px=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>px=null;
 setup();if(direct)show('gift');else{$('last').textContent='Выбери цветы и напиши пожелание. Из его букв вырастет букет.';maker()}new ResizeObserver(()=>size()).observe(cv);document.fonts.ready.then(size);document.fonts.load('700 12px "JetBrains Mono"','Б').then(size,()=>{});
 requestAnimationFrame(tick);
