@@ -20,6 +20,8 @@
 3. Прислать адрес с username бота без `@`: `https://zdeka007-beep.github.io/chatgpt-youtube/gift/?bot=MoiBuketBot`
 4. Открыть `https://t.me/MoiBuketBot?startapp`, собрать букет и отправить.
 
+Если кнопки в `/mybots` не работают, подойдёт `/newapp`: картинка `botfather.png`, адрес `…/gift/?bot=MoiBuketBot&app=gift`, короткое имя `gift`. Тогда ссылка будет `https://t.me/MoiBuketBot/gift`.
+
 ## Сообщение с кнопкой «Открыть подарок»
 
 Для этого бот должен работать постоянно: включить `/setinline` в @BotFather и запустить `BOT_TOKEN=... python3 bot.py` на компьютере, который не выключается. Токен в репозиторий не класть.

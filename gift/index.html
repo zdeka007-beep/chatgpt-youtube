@@ -90,6 +90,8 @@ let flower='p',wish='Пусть сегодня всё получится, а в�
 /* Подарок зашит в ссылку: base64url("l|пожелание"). Telegram отдаёт его как tgWebAppStartParam. */
 // Имя бота берём из адреса Mini App (…/gift/?bot=ИмяБота): тогда ссылки открываются внутри Telegram.
 const BOT=/^\w{5,32}$/.test(q.get('bot')||'')?q.get('bot'):'';
+// Приложение, созданное через /newapp: …/gift/?bot=ИмяБота&app=gift → t.me/ИмяБота/gift
+const APP=BOT&&/^\w{3,30}$/.test(q.get('app')||'')?'/'+q.get('app'):'';
 const hp=new URLSearchParams(location.hash.slice(1));
 const param=q.get('tgWebAppStartParam')||hp.get('tgWebAppStartParam')||new URLSearchParams(hp.get('tgWebAppData')||'').get('start_param')||q.get('g');
 let direct=false;
@@ -300,7 +302,7 @@ function gift(g,sc){
 }
 /* Ссылка на подарок: сама страница + ?g=код. Из предпросмотра (не с сайта) ведём на сайт. */
 const SITE='https://zdeka007-beep.github.io/chatgpt-youtube/gift/',base=/github\.io$/.test(location.hostname)?location.origin+location.pathname:SITE;
-const link=()=>(BOT?'https://t.me/'+BOT+'?startapp=':base+'?g=')+btoa(String.fromCharCode(...new TextEncoder().encode(flower+'|'+wish))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const link=()=>(BOT?'https://t.me/'+BOT+APP+'?startapp=':base+'?g=')+btoa(String.fromCharCode(...new TextEncoder().encode(flower+'|'+wish))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 // Telegram пропускает в startapp не больше 512 символов, это 384 байта
 const fit=t=>{let a=[...t];while(new TextEncoder().encode(a.join('')).length>380)a.pop();return a.join('')};
 function mine(){ // свой букет: показываем отправку
