@@ -47,6 +47,7 @@ header span{font-size:13px;color:#d3a9c0}
 #end>svg{width:68px;height:68px}
 h1{margin:0;font-size:36px;line-height:1.05}
 #end p{margin:0;font-size:18px;color:#e3d3db;max-width:24em;overflow-wrap:anywhere}
+#end .big{font-size:26px;line-height:1.3;font-weight:500;text-wrap:balance}
 form{width:min(100%,360px);margin-top:18px;display:grid;gap:12px}
 fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
 label.f{display:grid;place-items:center;min-height:46px;border-radius:14px;background:#22141e;cursor:pointer}
@@ -331,7 +332,8 @@ let saved={};try{saved=JSON.parse(localStorage.buket||'{}')}catch{}
 $('text').oninput=e=>{saved.w=e.target.value;try{localStorage.buket=JSON.stringify(saved)}catch{}};
 $('form').onsubmit=e=>{e.preventDefault();flower=new FormData(e.target).get('f');wish=fit($('text').value.trim())||wish;$('text').blur();setup();mine();start()};
 let px=null;cv.onpointerdown=e=>{px=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(px!=null){turn+=(e.clientX-px)*.01;px=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>px=null;
-setup();if(direct)show('gift');else{$('last').textContent='Выбери цветы и напиши пожелание. Из его букв вырастет букет.';maker()}new ResizeObserver(()=>size()).observe(cv);document.fonts.ready.then(size);document.fonts.load('700 12px "JetBrains Mono"','Б').then(size,()=>{});
+setup();if(direct){$('form').hidden=$('end').querySelector('h1').hidden=true;$('last').classList.add('big');show('gift')} // получатель видит только подарок, без формы
+else{$('last').textContent='Выбери цветы и напиши пожелание. Из его букв вырастет букет.';maker()}new ResizeObserver(()=>size()).observe(cv);document.fonts.ready.then(size);document.fonts.load('700 12px "JetBrains Mono"','Б').then(size,()=>{});
 requestAnimationFrame(tick);
 
 /* Для записи ролика (render.js): кадр в момент t */
