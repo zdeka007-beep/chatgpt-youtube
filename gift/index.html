@@ -91,12 +91,17 @@ let flower='p',wish='Пусть сегодня всё получится, а в�
 // Имя бота берём из адреса Mini App (…/gift/?bot=ИмяБота): тогда ссылки открываются внутри Telegram.
 const BOT=/^\w{5,32}$/.test(q.get('bot')||'')?q.get('bot'):'';
 // Приложение, созданное через /newapp: …/gift/?bot=ИмяБота&app=gift → t.me/ИмяБота/gift
-const APP=BOT&&/^\w{3,30}$/.test(q.get('app')||'')?'/'+q.get('app'):'';
+// Наш бот подключён через /newapp с именем gift, для него app можно не указывать.
+const app=q.get('app')||(BOT.toLowerCase()=='buckvocvet_gift_bot'?'gift':''),APP=BOT&&/^\w{3,30}$/.test(app)?'/'+app:'';
+/* Короткий код: цветок большой буквой и по байту на знак (кириллица как в cp1251). Если есть другие знаки (эмодзи) — UTF-8 и маленькая буква. */
+const EX={'Ё':168,'ё':184,'«':171,'»':187,'—':151,'–':150,'…':133,'№':185},XE=Object.fromEntries(Object.entries(EX).map(([a,b])=>[b,a]));
+const pack1=t=>{const o=[];for(const c of t){const n=c.codePointAt(0);if(n<128)o.push(n);else if(n>=0x410&&n<=0x44f)o.push(n-0x410+192);else if(EX[c])o.push(EX[c]);else return null}return o};
+const unpack=b=>/[LRTP]/.test(String.fromCharCode(b[0]))?String.fromCharCode(b[0]).toLowerCase()+[...b.slice(1)].map(x=>x>=192?String.fromCharCode(x-192+0x410):XE[x]||String.fromCharCode(x)).join(''):new TextDecoder().decode(b);
 const hp=new URLSearchParams(location.hash.slice(1));
 const param=q.get('tgWebAppStartParam')||hp.get('tgWebAppStartParam')||new URLSearchParams(hp.get('tgWebAppData')||'').get('start_param')||q.get('g');
 let direct=false;
 if(param)try{
-  const s=new TextDecoder().decode(Uint8Array.from(atob(param.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+  const s=unpack(Uint8Array.from(atob(param.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
   if(/^[lrtp]\|./.test(s)){flower=s[0];wish=s.slice(2,152);direct=true}
 }catch{}
 if(/tgWebApp/.test(location.hash)){
@@ -302,12 +307,12 @@ function gift(g,sc){
 }
 /* Ссылка на подарок: сама страница + ?g=код. Из предпросмотра (не с сайта) ведём на сайт. */
 const SITE='https://zdeka007-beep.github.io/chatgpt-youtube/gift/',base=/github\.io$/.test(location.hostname)?location.origin+location.pathname:SITE;
-const link=()=>(BOT?'https://t.me/'+BOT+APP+'?startapp=':base+'?g=')+btoa(String.fromCharCode(...new TextEncoder().encode(flower+'|'+wish))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const link=()=>(BOT?'https://t.me/'+BOT+APP+'?startapp=':base+'?g=')+btoa(String.fromCharCode(...(pack1(flower.toUpperCase()+'|'+wish)||new TextEncoder().encode(flower+'|'+wish)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 // Telegram пропускает в startapp не больше 512 символов, это 384 байта
 const fit=t=>{let a=[...t];while(new TextEncoder().encode(a.join('')).length>380)a.pop();return a.join('')};
 function mine(){ // свой букет: показываем отправку
   $('send').hidden=false;$('copy').textContent='Скопировать ссылку';
-  $('tg').href='https://t.me/share/url?url='+encodeURIComponent(link())+'&text='+encodeURIComponent('У меня для тебя кое-что выросло');
+  $('tg').href='https://t.me/share/url?url='+encodeURIComponent(link())+'&text='+encodeURIComponent('У меня для тебя сюрприз');
 }
 $('tg').onclick=e=>{const w=window.Telegram?.WebApp;if(w?.initData){e.preventDefault();w.openTelegramLink($('tg').href)}};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(link());$('copy').textContent='Ссылка скопирована'}catch{$('copy').textContent='Не вышло, нажми «Отправить в Telegram»'}};
